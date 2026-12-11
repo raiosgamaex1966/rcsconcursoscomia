@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { ensureDatabaseSchema } from "@/db/bootstrap";
@@ -14,8 +14,8 @@ const BANCA = "Instituto Ação";
 
 const EDITAL_ID_MAP: Record<string, string> = {
   radiologia_italva: "edital-italva-radiologia",
-  enfermagem_italva: "edital-italva-enfermagem",
-  matematica_italva: "edital-italva-matematica",
+  tec_enfermagem_italva: "edital-italva-enfermagem",
+  prof_matematica_italva: "edital-italva-matematica",
 };
 
 export const QUESTOES_SEED: QuestaoSeed[] = [
@@ -714,10 +714,12 @@ export async function garantirSeed(): Promise<number> {
   await ensureDatabaseSchema();
 
   // 1. Perfil da banca Instituto Ação
-  const [{ totalBancas }] = await db
-    .select({ totalBancas: sql<number>`count(*)::int` })
-    .from(bancasPerfil);
-  if (totalBancas === 0) {
+  const temBanca = await db
+    .select({ id: bancasPerfil.id })
+    .from(bancasPerfil)
+    .where(eq(bancasPerfil.id, "banca-instituto-acao"))
+    .limit(1);
+  if (!temBanca.length) {
     await db
       .insert(bancasPerfil)
       .values({
@@ -736,12 +738,15 @@ export async function garantirSeed(): Promise<number> {
   }
 
   // 2. Editais prioritários Italva 01/2026
-  const [{ totalEditais }] = await db
-    .select({ totalEditais: sql<number>`count(*)::int` })
-    .from(editais);
-  if (totalEditais === 0) {
-    for (const preset of CARGOS_PRIORITARIOS_PRESETS) {
-      const editalId = EDITAL_ID_MAP[preset.chave] ?? `edital-${preset.chave}`;
+  for (const preset of CARGOS_PRIORITARIOS_PRESETS) {
+    const editalId = EDITAL_ID_MAP[preset.chave] ?? `edital-${preset.chave}`;
+    const existe = await db
+      .select({ id: editais.id })
+      .from(editais)
+      .where(eq(editais.id, editalId))
+      .limit(1);
+
+    if (!existe.length) {
       await db
         .insert(editais)
         .values({
