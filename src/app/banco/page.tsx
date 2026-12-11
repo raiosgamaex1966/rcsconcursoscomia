@@ -44,6 +44,26 @@ function BancoConteudo() {
   const [erro, setErro] = useState("");
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
   const [statusLote, setStatusLote] = useState("aprovada");
+  const [role, setRole] = useState<"admin" | "aluno">("aluno");
+  const [modoResolver, setModoResolver] = useState(true);
+
+  useEffect(() => {
+    let ativo = true;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { role?: "admin" | "aluno" } | null) => {
+        if (ativo && data?.role) {
+          setRole(data.role);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  const ehAluno = role === "aluno";
+  const resolverAtivo = ehAluno ? true : modoResolver;
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -146,39 +166,52 @@ function BancoConteudo() {
             Banco de questões
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            {total} questão(ões) encontrada(s) · revise, edite, aprove e exporte.
+            {ehAluno
+              ? `${total} questão(ões) disponível(is) · clique na alternativa para responder (verde = acertou, vermelho = errou + gabarito comentado).`
+              : `${total} questão(ões) encontrada(s) · revise, edite, aprove e exporte.`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => exportar("json")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
-          >
-            <Download className="h-4 w-4" /> JSON
-          </button>
-          <button
-            type="button"
-            onClick={() => exportar("md")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
-          >
-            <Download className="h-4 w-4" /> Markdown
-          </button>
-          <button
-            type="button"
-            onClick={() => exportar("csv")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
-          >
-            <Download className="h-4 w-4" /> CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 print:hidden"
-          >
-            Imprimir
-          </button>
-        </div>
+        {!ehAluno && (
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={modoResolver}
+                onChange={(e) => setModoResolver(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              />
+              Modo Resolver (ocultar gabarito)
+            </label>
+            <button
+              type="button"
+              onClick={() => exportar("json")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+            >
+              <Download className="h-4 w-4" /> JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => exportar("md")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+            >
+              <Download className="h-4 w-4" /> Markdown
+            </button>
+            <button
+              type="button"
+              onClick={() => exportar("csv")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+            >
+              <Download className="h-4 w-4" /> CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 print:hidden"
+            >
+              Imprimir
+            </button>
+          </div>
+        )}
       </div>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -246,32 +279,36 @@ function BancoConteudo() {
               </option>
             ))}
           </select>
-          <select
-            className={INPUT}
-            value={status}
-            onChange={(event) => alterarFiltro(() => setStatus(event.target.value))}
-            aria-label="Filtrar por status"
-          >
-            <option value="todos">Todos os status</option>
-            {STATUS_REVISAO.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-          <select
-            className={INPUT}
-            value={gabarito}
-            onChange={(event) => alterarFiltro(() => setGabarito(event.target.value))}
-            aria-label="Filtrar por gabarito"
-          >
-            <option value="todos">Todos os gabaritos</option>
-            {["A", "B", "C", "D", "E"].map((letra) => (
-              <option key={letra} value={letra}>
-                Gabarito {letra}
-              </option>
-            ))}
-          </select>
+          {!ehAluno && (
+            <>
+              <select
+                className={INPUT}
+                value={status}
+                onChange={(event) => alterarFiltro(() => setStatus(event.target.value))}
+                aria-label="Filtrar por status"
+              >
+                <option value="todos">Todos os status</option>
+                {STATUS_REVISAO.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={INPUT}
+                value={gabarito}
+                onChange={(event) => alterarFiltro(() => setGabarito(event.target.value))}
+                aria-label="Filtrar por gabarito"
+              >
+                <option value="todos">Todos os gabaritos</option>
+                {["A", "B", "C", "D", "E"].map((letra) => (
+                  <option key={letra} value={letra}>
+                    Gabarito {letra}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           <select
             className={INPUT}
             value={modalidade}
@@ -311,55 +348,57 @@ function BancoConteudo() {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <label className="flex items-center gap-2 text-sm text-slate-600">
-          <input
-            type="checkbox"
-            checked={todosDaPagina}
-            onChange={(event) => {
-              const novos = new Set(selecionados);
-              if (event.target.checked) questoes.forEach((q) => novos.add(q.id));
-              else questoes.forEach((q) => novos.delete(q.id));
-              setSelecionados(novos);
-            }}
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-          />
-          Selecionar página
-          {selecionados.size > 0 && (
-            <span className="font-medium text-indigo-600">{selecionados.size} selecionada(s)</span>
-          )}
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700"
-            value={statusLote}
-            onChange={(event) => setStatusLote(event.target.value)}
-            aria-label="Status para ação em lote"
-          >
-            {STATUS_REVISAO.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            disabled={!selecionados.size}
-            onClick={() => acaoLote("status")}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
-          >
-            Aplicar status
-          </button>
-          <button
-            type="button"
-            disabled={!selecionados.size}
-            onClick={() => acaoLote("excluir")}
-            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
-          >
-            <Trash2 className="h-3.5 w-3.5" /> Excluir
-          </button>
-        </div>
-      </section>
+      {!ehAluno && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              checked={todosDaPagina}
+              onChange={(event) => {
+                const novos = new Set(selecionados);
+                if (event.target.checked) questoes.forEach((q) => novos.add(q.id));
+                else questoes.forEach((q) => novos.delete(q.id));
+                setSelecionados(novos);
+              }}
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+            />
+            Selecionar página
+            {selecionados.size > 0 && (
+              <span className="font-medium text-indigo-600">{selecionados.size} selecionada(s)</span>
+            )}
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700"
+              value={statusLote}
+              onChange={(event) => setStatusLote(event.target.value)}
+              aria-label="Status para ação em lote"
+            >
+              {STATUS_REVISAO.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!selecionados.size}
+              onClick={() => acaoLote("status")}
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Aplicar status
+            </button>
+            <button
+              type="button"
+              disabled={!selecionados.size}
+              onClick={() => acaoLote("excluir")}
+              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Excluir
+            </button>
+          </div>
+        </section>
+      )}
 
       {erro && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -377,22 +416,35 @@ function BancoConteudo() {
             <QuestaoView
               key={questao.id}
               questao={questao}
-              selecionada={selecionados.has(questao.id)}
-              onSelecionar={(id, checked) => {
-                const novos = new Set(selecionados);
-                if (checked) novos.add(id);
-                else novos.delete(id);
-                setSelecionados(novos);
-              }}
-              onAtualizada={(atualizada) =>
-                setQuestoes((atuais) =>
-                  atuais.map((item) => (item.id === atualizada.id ? atualizada : item)),
-                )
+              modoResolver={resolverAtivo}
+              somenteLeitura={ehAluno}
+              selecionada={!ehAluno && selecionados.has(questao.id)}
+              onSelecionar={
+                ehAluno
+                  ? undefined
+                  : (id, checked) => {
+                      const novos = new Set(selecionados);
+                      if (checked) novos.add(id);
+                      else novos.delete(id);
+                      setSelecionados(novos);
+                    }
               }
-              onExcluida={(id) => {
-                setQuestoes((atuais) => atuais.filter((item) => item.id !== id));
-                setTotal((valor) => Math.max(valor - 1, 0));
-              }}
+              onAtualizada={
+                ehAluno
+                  ? undefined
+                  : (atualizada) =>
+                      setQuestoes((atuais) =>
+                        atuais.map((item) => (item.id === atualizada.id ? atualizada : item)),
+                      )
+              }
+              onExcluida={
+                ehAluno
+                  ? undefined
+                  : (id) => {
+                      setQuestoes((atuais) => atuais.filter((item) => item.id !== id));
+                      setTotal((valor) => Math.max(valor - 1, 0));
+                    }
+              }
             />
           ))}
         </div>

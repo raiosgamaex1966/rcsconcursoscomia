@@ -59,6 +59,7 @@ export function QuestaoView({
   onExcluida,
   expandido = false,
   modoResolver = false,
+  somenteLeitura = false,
 }: {
   questao: Questao;
   selecionada?: boolean;
@@ -67,6 +68,7 @@ export function QuestaoView({
   onExcluida?: (id: string) => void;
   expandido?: boolean;
   modoResolver?: boolean;
+  somenteLeitura?: boolean;
 }) {
   const [editando, setEditando] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => paraDraft(questao));
@@ -162,7 +164,9 @@ export function QuestaoView({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs font-semibold text-indigo-600">{questao.id}</span>
-              <StatusBadge status={questao.status_revisao} label={labelStatus(questao.status_revisao)} />
+              {!somenteLeitura && (
+                <StatusBadge status={questao.status_revisao} label={labelStatus(questao.status_revisao)} />
+              )}
               <DificuldadeBadge
                 dificuldade={questao.dificuldade}
                 label={labelDificuldade(questao.dificuldade)}
@@ -180,42 +184,44 @@ export function QuestaoView({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <select
-            value={questao.status_revisao}
-            onChange={(event) => patch({ status_revisao: event.target.value })}
-            disabled={salvando}
-            className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-indigo-500"
-            aria-label="Status de revisão"
-          >
-            {STATUS_REVISAO.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-          {!editando && (
+        {!somenteLeitura && (
+          <div className="flex items-center gap-2">
+            <select
+              value={questao.status_revisao}
+              onChange={(event) => patch({ status_revisao: event.target.value })}
+              disabled={salvando}
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700 outline-none focus:border-indigo-500"
+              aria-label="Status de revisão"
+            >
+              {STATUS_REVISAO.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+            {!editando && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(paraDraft(questao));
+                  setEditando(true);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+              >
+                <Pencil className="h-3.5 w-3.5" /> Editar
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => {
-                setDraft(paraDraft(questao));
-                setEditando(true);
-              }}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+              onClick={excluir}
+              disabled={salvando}
+              className="inline-flex items-center rounded-lg border border-slate-300 p-1.5 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+              aria-label="Excluir questão"
             >
-              <Pencil className="h-3.5 w-3.5" /> Editar
+              <Trash2 className="h-4 w-4" />
             </button>
-          )}
-          <button
-            type="button"
-            onClick={excluir}
-            disabled={salvando}
-            className="inline-flex items-center rounded-lg border border-slate-300 p-1.5 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-            aria-label="Excluir questão"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {erro && (
@@ -476,15 +482,29 @@ export function QuestaoView({
 
           {(!modoResolver || respostaUsuario !== null) && (
             <>
-              <button
-                type="button"
-                onClick={() => setComentariosAbertos((aberto) => !aberto)}
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-800"
-              >
-                <BookOpen className="h-4 w-4" />
-                {comentariosAbertos ? "Ocultar comentários" : "Ver comentários e distratores"}
-                {comentariosAbertos ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </button>
+              <div className="mt-4 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setComentariosAbertos((aberto) => !aberto)}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  {comentariosAbertos ? "Ocultar comentários" : "Ver comentários e distratores"}
+                  {comentariosAbertos ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </button>
+                {modoResolver && respostaUsuario !== null && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRespostaUsuario(null);
+                      setComentariosAbertos(false);
+                    }}
+                    className="text-xs font-medium text-slate-500 underline hover:text-slate-700"
+                  >
+                    Refazer questão
+                  </button>
+                )}
+              </div>
 
               {comentariosAbertos && (
                 <div className="mt-3 space-y-3 rounded-xl bg-slate-50 p-4">
