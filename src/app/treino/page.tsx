@@ -31,7 +31,7 @@ export default function TreinoPage() {
   const [fase, setFase] = useState<"config" | "treino" | "fim">("config");
   const [areas, setAreas] = useState<string[]>([]);
   const [subtemas, setSubtemas] = useState<string[]>([]);
-  const [editais, setEditais] = useState<Array<{ id: string; titulo: string }>>([]);
+  const [editais, setEditais] = useState<Array<{ id: string; titulo: string; banca?: string }>>([]);
   const [editalId, setEditalId] = useState("todos");
   const [area, setArea] = useState("todas");
   const [subtema, setSubtema] = useState("todos");
@@ -142,6 +142,7 @@ export default function TreinoPage() {
                   {editais.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.titulo}
+                      {item.banca ? ` · Banca: ${item.banca}` : ""}
                     </option>
                   ))}
                 </select>

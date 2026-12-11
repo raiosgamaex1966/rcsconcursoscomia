@@ -237,7 +237,7 @@ export async function obterFacetas() {
       .from(questoes)
       .orderBy(asc(questoes.subtema)),
     db
-      .select({ id: editais.id, titulo: editais.titulo })
+      .select({ id: editais.id, titulo: editais.titulo, banca: editais.banca })
       .from(editais)
       .orderBy(desc(editais.criadoEm)),
   ]);

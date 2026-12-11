@@ -15,7 +15,7 @@ type Facetas = {
   areas: string[];
   disciplinas: string[];
   subtemas: string[];
-  editais: Array<{ id: string; titulo: string }>;
+  editais: Array<{ id: string; titulo: string; banca?: string }>;
 };
 
 function BancoConteudo() {
@@ -236,6 +236,7 @@ function BancoConteudo() {
               {facetas.editais.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.titulo}
+                  {item.banca ? ` · Banca: ${item.banca}` : ""}
                 </option>
               ))}
             </select>

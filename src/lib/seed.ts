@@ -1,15 +1,22 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { ensureDatabaseSchema } from "@/db/bootstrap";
-import { questoes } from "@/db/schema";
+import { bancasPerfil, editalMaterias, editais, questoes } from "@/db/schema";
+import { CARGOS_PRIORITARIOS_PRESETS } from "@/lib/cargos-presets";
 import type { NovaQuestao } from "@/lib/questoes";
 
 export type QuestaoSeed = NovaQuestao & { id: string };
 
-const AREA = "Radiologia / Raios-X";
-const DISCIPLINA = "Radiologia";
-const BANCA = "Múltipla Escolha / Concurso";
+const AREA = "Conhecimentos Específicos";
+const DISCIPLINA = "Técnico em Radiologia — Técnicas, Física e Legislação";
+const BANCA = "Instituto Ação";
+
+const EDITAL_ID_MAP: Record<string, string> = {
+  radiologia_italva: "edital-italva-radiologia",
+  enfermagem_italva: "edital-italva-enfermagem",
+  matematica_italva: "edital-italva-matematica",
+};
 
 export const QUESTOES_SEED: QuestaoSeed[] = [
   {
@@ -346,16 +353,440 @@ export const QUESTOES_SEED: QuestaoSeed[] = [
     statusRevisao: "revisar",
     origem: "seed",
   },
+  {
+    id: "ITA-PORT-001",
+    editalId: "edital-italva-radiologia",
+    area: "Conhecimentos Básicos",
+    disciplina: "Língua Portuguesa",
+    subtema: "Concordância Verbal e Nominal",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "media",
+    enunciado:
+      "Assinale a alternativa em que a concordância verbal está inteiramente de acordo com a norma-padrão da Língua Portuguesa:",
+    alternativas: {
+      A: "Fazem dois anos que o município de Italva ampliou o atendimento básico de saúde.",
+      B: "Houveram muitas inscrições para os cargos técnicos da área da saúde.",
+      C: "Precisa-se de técnicos em radiologia e enfermagem comprometidos com o serviço público.",
+      D: "A maioria dos candidatos compareceram ao local de prova com antecedência.",
+      E: "Aluga-se salas equipadas para exames laboratoriais no centro da cidade.",
+    },
+    gabarito: "C",
+    comentarioCorreta:
+      "Em 'Precisa-se de técnicos...', o verbo 'precisar' é transitivo indireto acompanhado de índice de indeterminação do sujeito ('se'), devendo permanecer obrigatoriamente na 3ª pessoa do singular.",
+    comentarioDistratores: {
+      A: "O verbo 'fazer', indicando tempo decorrido, é impessoal e deve ficar no singular: 'Faz dois anos...'.",
+      B: "O verbo 'haver', no sentido de existir, é impessoal e permanece no singular: 'Houve muitas inscrições...'.",
+      D: "Embora aceito em alguns contextos estilísticos, em provas objetivas tradicionais 'a maioria' exige atenção; aqui 'C' é indiscutivelmente a forma-padrão clássica exigida pela banca.",
+      E: "Com verbo transitivo direto ('alugar') + pronome apassivador 'se', o verbo concorda com o sujeito paciente plural: 'Alugam-se salas'.",
+    },
+    referencia: "Edital Italva 01/2026 — Língua Portuguesa (Concordância Verbal).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-PORT-002",
+    editalId: "edital-italva-enfermagem",
+    area: "Conhecimentos Básicos",
+    disciplina: "Língua Portuguesa",
+    subtema: "Uso da Crase",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "facil",
+    enunciado:
+      "Assinale a alternativa em que o emprego do acento indicativo de crase está CORRETO:",
+    alternativas: {
+      A: "O servidor entregou o relatório à chefe do setor de enfermagem.",
+      B: "Os candidatos dirigiram-se à pé até a escola municipal.",
+      C: "O edital refere-se à todos os cargos previstos no anexo I.",
+      D: "A reunião começará à partir das oito horas da manhã.",
+      E: "O médico prescreveu a medicação à cada paciente internado.",
+    },
+    gabarito: "A",
+    comentarioCorreta:
+      "Quem entrega, entrega algo 'a' alguém. Antes do substantivo feminino 'chefe' (determinado pelo artigo 'a'), ocorre a fusão da preposição 'a' com o artigo 'a', justificando a crase em 'à chefe'.",
+    comentarioDistratores: {
+      B: "'Pé' é palavra masculina; não ocorre crase antes de substantivo masculino.",
+      C: "Não se usa crase antes de pronome indefinido masculino ('todos').",
+      D: "'Partir' é verbo; não se usa crase antes de verbos.",
+      E: "'Cada' é pronome indefinido que não admite artigo; portanto, não há crase.",
+    },
+    referencia: "Edital Italva 01/2026 — Língua Portuguesa (Crase).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-MAT-001",
+    editalId: "edital-italva-radiologia",
+    area: "Conhecimentos Básicos",
+    disciplina: "Conhecimentos em Matemática",
+    subtema: "Porcentagem e Regra de Três",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "facil",
+    enunciado:
+      "Em uma unidade de pronto atendimento, foram realizados 250 exames em janeiro. Em fevereiro, houve um aumento de 20% na quantidade de exames. Quantos exames foram realizados em fevereiro?",
+    alternativas: {
+      A: "270 exames.",
+      B: "280 exames.",
+      C: "290 exames.",
+      D: "300 exames.",
+      E: "320 exames.",
+    },
+    gabarito: "D",
+    comentarioCorreta:
+      "20% de 250 equivale a 0,20 × 250 = 50 exames. Somando ao total inicial: 250 + 50 = 300 exames realizados em fevereiro.",
+    comentarioDistratores: {
+      A: "Erro comum ao somar diretamente o número 20 em vez de calcular 20% de 250.",
+      B: "Equivale a um aumento de 12%, e não de 20%.",
+      C: "Equivale a um aumento de 16%, não correspondendo aos 20% informados.",
+      E: "Superestima o cálculo (corresponderia a 28% de aumento).",
+    },
+    referencia: "Edital Italva 01/2026 — Conhecimentos em Matemática (Porcentagem).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-MAT-002",
+    editalId: "edital-italva-enfermagem",
+    area: "Conhecimentos Básicos",
+    disciplina: "Conhecimentos em Matemática",
+    subtema: "Razão, Proporção e Divisibilidade",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "media",
+    enunciado:
+      "Um setor recebeu 180 frascos de álcool 70% e 240 caixas de luvas para distribuir igualmente entre o maior número possível de equipes, de modo que todas recebam a mesma quantidade de cada item sem sobras. Quantas equipes serão atendidas?",
+    alternativas: {
+      A: "30 equipes.",
+      B: "40 equipes.",
+      C: "45 equipes.",
+      D: "60 equipes.",
+      E: "120 equipes.",
+    },
+    gabarito: "D",
+    comentarioCorreta:
+      "O problema pede o Máximo Divisor Comum (MDC) entre 180 e 240. Fatorando: 180 = 2² × 3² × 5 e 240 = 2⁴ × 3 × 5. Logo, MDC(180, 240) = 2² × 3 × 5 = 60 equipes (cada equipe receberá 3 frascos e 4 caixas).",
+    comentarioDistratores: {
+      A: "30 é divisor comum, mas não é o maior possível.",
+      B: "40 divide 240, mas não divide 180 exatamente.",
+      C: "45 divide 180, mas não divide 240 exatamente.",
+      E: "120 divide 240, mas não divide 180 exatamente.",
+    },
+    referencia: "Edital Italva 01/2026 — Conhecimentos em Matemática (MDC).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-INF-001",
+    editalId: "edital-italva-radiologia",
+    area: "Conhecimentos Básicos",
+    disciplina: "Conhecimentos em Informática",
+    subtema: "MS-Windows e Atalhos de Teclado",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "facil",
+    enunciado:
+      "No Microsoft Windows, qual combinação de teclas permite copiar um arquivo selecionado para a Área de Transferência sem removê-lo da pasta de origem?",
+    alternativas: {
+      A: "Ctrl + X",
+      B: "Ctrl + C",
+      C: "Ctrl + V",
+      D: "Ctrl + Z",
+      E: "Alt + F4",
+    },
+    gabarito: "B",
+    comentarioCorreta:
+      "O atalho Ctrl + C copia o item selecionado para a Área de Transferência, mantendo o original na pasta de origem.",
+    comentarioDistratores: {
+      A: "Ctrl + X recorta o item (move da origem ao colar).",
+      C: "Ctrl + V cola o conteúdo que já está na Área de Transferência.",
+      D: "Ctrl + Z desfaz a última ação realizada.",
+      E: "Alt + F4 fecha a janela ativa.",
+    },
+    referencia: "Edital Italva 01/2026 — Conhecimentos em Informática (MS-Windows).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-INF-002",
+    editalId: "edital-italva-matematica",
+    area: "Conhecimentos Básicos",
+    disciplina: "Conhecimentos em Informática",
+    subtema: "MS-Excel — Fórmulas e Funções",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "media",
+    enunciado:
+      "Em uma planilha do Microsoft Excel, a célula A1 contém 10, A2 contém 20 e A3 contém 30. Qual será o resultado da fórmula =MÉDIA(A1:A3)?",
+    alternativas: {
+      A: "15",
+      B: "20",
+      C: "30",
+      D: "40",
+      E: "60",
+    },
+    gabarito: "B",
+    comentarioCorreta:
+      "A função =MÉDIA(A1:A3) soma os valores do intervalo (10 + 20 + 30 = 60) e divide pela quantidade de células numéricas (3), resultando em 20.",
+    comentarioDistratores: {
+      A: "Considera apenas a média entre 10 e 20, ignorando A3.",
+      C: "Retorna o valor máximo (MÁXIMO), não a média.",
+      D: "Não corresponde nem à soma nem à média do intervalo.",
+      E: "60 é o resultado da função =SOMA(A1:A3), e não da média.",
+    },
+    referencia: "Edital Italva 01/2026 — Conhecimentos em Informática (MS-Excel).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-RAD-001",
+    editalId: "edital-italva-radiologia",
+    area: "Conhecimentos Específicos",
+    disciplina: "Técnico em Radiologia — Técnicas, Física e Legislação",
+    subtema: "RDC 611/2022 e Proteção Radiológica",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "media",
+    enunciado:
+      "De acordo com os princípios básicos de proteção radiológica e com a RDC ANVISA nº 611/2022, quais são os três princípios fundamentais que regem as exposições médicas e ocupacionais?",
+    alternativas: {
+      A: "Justificação, Otimização (ALARA) e Limitação de Dose Individual.",
+      B: "Colimação, Filtração Adicional e Controle Automático de Exposição.",
+      C: "Distância, Tempo e Blindagem exclusivamente para pacientes.",
+      D: "Dosimetria, Calibração Anual e Manutenção Preventiva.",
+      E: "Licenciamento Sanitário, Registro Profissional e Termo de Consentimento.",
+    },
+    gabarito: "A",
+    comentarioCorreta:
+      "Os três princípios fundamentais da proteção radiológica são: Justificação (o benefício deve superar o risco), Otimização/ALARA (doses tão baixas quanto razoavelmente exequíveis) e Limitação de Dose Individual (para trabalhadores e público).",
+    comentarioDistratores: {
+      B: "São recursos técnicos do equipamento para reduzir dose, não os princípios fundamentais.",
+      C: "Distância, tempo e blindagem são fatores práticos operacionais de redução de exposição.",
+      D: "São rotinas de controle de qualidade e monitoração.",
+      E: "São exigências administrativas/regulatórias, não os três princípios da proteção radiológica.",
+    },
+    referencia: "RDC ANVISA nº 611/2022 — Princípios de Proteção Radiológica.",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-ENF-001",
+    editalId: "edital-italva-enfermagem",
+    area: "Conhecimentos Específicos",
+    disciplina: "Técnico em Enfermagem (Diarista/ESF/Plantonista)",
+    subtema: "Biossegurança e Higienização das Mãos",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "facil",
+    enunciado:
+      "Segundo os protocolos da ANVISA para segurança do paciente, a higienização das mãos com água e sabonete líquido é obrigatoriamente indicada em vez da fricção alcoólica quando:",
+    alternativas: {
+      A: "as mãos estiverem visivelmente sujas ou contaminadas com sangue e outros fluidos corporais.",
+      B: "o profissional for apenas aferir a pressão arterial do paciente.",
+      C: "o atendimento ocorrer na sala de triagem sem contato físico direto.",
+      D: "o paciente estiver em acompanhamento ambulatorial de rotina.",
+      E: "o profissional já estiver usando luvas de procedimento estéreis.",
+    },
+    gabarito: "A",
+    comentarioCorreta:
+      "A preparação alcoólica não remove matéria orgânica visível; portanto, sempre que houver sujidade visível ou contaminação com sangue/fluidos, é obrigatória a lavagem com água e sabonete líquido.",
+    comentarioDistratores: {
+      B: "Sem sujidade visível, a fricção com preparação alcoólica a 70% é eficaz e recomendada.",
+      C: "Não configura indicação obrigatória de água e sabonete sobre o álcool.",
+      D: "Na ausência de sujidade visível, o álcool 70% é indicado.",
+      E: "O uso de luvas não substitui a higienização das mãos antes e depois do procedimento.",
+    },
+    referencia: "ANVISA — Higienização das Mãos em Serviços de Saúde.",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-ENF-002",
+    editalId: "edital-italva-enfermagem",
+    area: "Conhecimentos Específicos",
+    disciplina: "Técnico em Enfermagem (Diarista/ESF/Plantonista)",
+    subtema: "Sinais Vitais e Atendimento de Urgência",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "media",
+    enunciado:
+      "Na aferição dos sinais vitais de um adulto em repouso, considera-se taquipneia quando a frequência respiratória encontra-se:",
+    alternativas: {
+      A: "abaixo de 10 incursões respiratórias por minuto.",
+      B: "entre 12 e 20 incursões respiratórias por minuto.",
+      C: "acima de 20 incursões respiratórias por minuto.",
+      D: "entre 60 e 100 batimentos por minuto.",
+      E: "abaixo de 60 batimentos por minuto.",
+    },
+    gabarito: "C",
+    comentarioCorreta:
+      "A frequência respiratória normal (eupneia) no adulto varia de 12 a 20 irpm. Valores acima de 20 irpm caracterizam taquipneia.",
+    comentarioDistratores: {
+      A: "Abaixo de 12 irpm caracteriza bradipneia.",
+      B: "Faixa fisiológica normal (eupneia) para o adulto.",
+      D: "Refere-se à frequência cardíaca normal (normocardia), medida em bpm.",
+      E: "Refere-se à bradicardia (frequência cardíaca < 60 bpm).",
+    },
+    referencia: "Semiologia e Semiotécnica de Enfermagem — Sinais Vitais.",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-PMAT-001",
+    editalId: "edital-italva-matematica",
+    area: "Conhecimentos Específicos",
+    disciplina: "Professor I de Matemática — Conhecimentos Específicos",
+    subtema: "Funções Quadráticas e Vértice da Parábola",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "media",
+    enunciado:
+      "Seja a função real f(x) = -x² + 6x - 5. O valor máximo atingido por essa função ocorre em:",
+    alternativas: {
+      A: "x = 3 e f(3) = 4",
+      B: "x = -3 e f(-3) = -32",
+      C: "x = 6 e f(6) = -5",
+      D: "x = 1 e f(1) = 0",
+      E: "x = 5 e f(5) = 0",
+    },
+    gabarito: "A",
+    comentarioCorreta:
+      "Como a = -1 < 0, a parábola tem concavidade voltada para baixo e possui ponto de máximo no vértice: x_v = -b / (2a) = -6 / (2·(-1)) = 3. Substituindo: f(3) = -(3)² + 6(3) - 5 = -9 + 18 - 5 = 4.",
+    comentarioDistratores: {
+      B: "Erra o sinal na fórmula x_v = -b/(2a), obtendo -3.",
+      C: "Usa -b/a em vez de -b/(2a).",
+      D: "x = 1 é uma das raízes da função, não o ponto de máximo.",
+      E: "x = 5 é a outra raiz da função, não o ponto de máximo.",
+    },
+    referencia: "Edital Italva 01/2026 — Professor I de Matemática (Função Quadrática).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
+  {
+    id: "ITA-PMAT-002",
+    editalId: "edital-italva-matematica",
+    area: "Conhecimentos Específicos",
+    disciplina: "Professor I de Matemática — Conhecimentos Específicos",
+    subtema: "Análise Combinatória e Probabilidade",
+    bancaEstilo: "Instituto Ação",
+    ano: 2026,
+    modalidade: "multipla_escolha",
+    dificuldade: "media",
+    enunciado:
+      "De quantas maneiras distintas uma comissão de 3 professores pode ser formada a partir de um grupo de 6 professores de Matemática?",
+    alternativas: {
+      A: "18 maneiras.",
+      B: "20 maneiras.",
+      C: "60 maneiras.",
+      D: "120 maneiras.",
+      E: "216 maneiras.",
+    },
+    gabarito: "B",
+    comentarioCorreta:
+      "Como a ordem dos escolhidos não altera a comissão, trata-se de combinação simples: C(6,3) = 6! / (3! · 3!) = (6 × 5 × 4) / (3 × 2 × 1) = 20 maneiras.",
+    comentarioDistratores: {
+      A: "Multiplica diretamente 6 × 3 = 18.",
+      C: "Calcula 6 × 5 × 2 incorretamente.",
+      D: "120 corresponde ao arranjo simples A(6,3), onde a ordem importaria.",
+      E: "216 = 6³ considera escolha com repetição e ordem.",
+    },
+    referencia: "Edital Italva 01/2026 — Professor I de Matemática (Combinatória).",
+    statusRevisao: "aprovada",
+    origem: "seed",
+  },
 ];
 
-export async function garantirSeed(): Promise<number> {
-  await ensureDatabaseSchema();
-  const resultado = await db.select({ total: sql<number>`count(*)::int` }).from(questoes);
-  const total = resultado[0]?.total ?? 0;
-  if (total > 0) return 0;
+let seedExecutado = false;
 
-  await db.insert(questoes).values(QUESTOES_SEED).onConflictDoNothing();
-  return QUESTOES_SEED.length;
+export async function garantirSeed(): Promise<number> {
+  if (seedExecutado) return 0;
+  await ensureDatabaseSchema();
+
+  // 1. Perfil da banca Instituto Ação
+  const [{ totalBancas }] = await db
+    .select({ totalBancas: sql<number>`count(*)::int` })
+    .from(bancasPerfil);
+  if (totalBancas === 0) {
+    await db
+      .insert(bancasPerfil)
+      .values({
+        id: "banca-instituto-acao",
+        nome: "Instituto Ação",
+        modalidadePadrao: "multipla_escolha",
+        qtdAlternativas: 5,
+        estiloEnunciado:
+          "Enunciados objetivos e diretos, cobrando literalidade de normas, conceitos técnicos e resolução prática com 5 alternativas (A a E).",
+        padraoDistratores:
+          "Inversão de termos-chave, confusão entre limites/prazos, generalizações absolutas e aplicação incorreta de fórmulas.",
+        nivelDificuldade: "media",
+        observacoes: "Banca organizadora do Edital Prefeitura Municipal de Italva nº 01/2026 (5 alternativas A–E).",
+      })
+      .onConflictDoNothing();
+  }
+
+  // 2. Editais prioritários Italva 01/2026
+  const [{ totalEditais }] = await db
+    .select({ totalEditais: sql<number>`count(*)::int` })
+    .from(editais);
+  if (totalEditais === 0) {
+    for (const preset of CARGOS_PRIORITARIOS_PRESETS) {
+      const editalId = EDITAL_ID_MAP[preset.chave] ?? `edital-${preset.chave}`;
+      await db
+        .insert(editais)
+        .values({
+          id: editalId,
+          titulo: `Italva 01/2026 — ${preset.nomeCargo}`,
+          orgao: "Prefeitura Municipal de Italva/RJ",
+          banca: preset.bancaSugerida,
+          ano: preset.anoSugerido,
+          nomeArquivo: "Italva_2026.pdf",
+        })
+        .onConflictDoNothing();
+
+      for (let i = 0; i < preset.materias.length; i += 1) {
+        const mat = preset.materias[i];
+        await db
+          .insert(editalMaterias)
+          .values({
+            id: `${editalId}-mat-${i + 1}`,
+            editalId,
+            cargo: mat.cargo,
+            area: mat.area,
+            disciplina: mat.disciplina,
+            topicos: mat.topicos,
+            conteudoProgramatico: mat.topicos.join("; "),
+            pesoProva: mat.pesoProva,
+            ordem: i,
+          })
+          .onConflictDoNothing();
+      }
+    }
+  }
+
+  // 3. Questões seed (inclui matérias comuns e específicas no padrão Instituto Ação A–E)
+  const jaTemItalva = await db
+    .select({ id: questoes.id })
+    .from(questoes)
+    .where(eq(questoes.id, "ITA-PORT-001"))
+    .limit(1);
+
+  if (!jaTemItalva.length) {
+    await db.insert(questoes).values(QUESTOES_SEED).onConflictDoNothing();
+  }
+
+  seedExecutado = true;
+  return jaTemItalva.length ? 0 : QUESTOES_SEED.length;
 }
 
 export async function restaurarSeed(): Promise<number> {
