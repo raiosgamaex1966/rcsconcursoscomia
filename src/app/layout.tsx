@@ -1,7 +1,26 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
-import { AppShell, NavegacaoMobile } from "@/components/app-shell";
+import { AppShell } from "@/components/app-shell";
 import "./globals.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  weight: ["600", "700", "800"],
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500", "600"],
+});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://rcsconcursoscomia.vercel.app";
 
@@ -29,13 +48,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html
+      lang="pt-BR"
+      suppressHydrationWarning
+      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <body
         suppressHydrationWarning
-        className="bg-slate-50 pb-16 text-slate-900 antialiased lg:pb-0"
+        className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white"
       >
         <AppShell>{children}</AppShell>
-        <NavegacaoMobile />
       </body>
     </html>
   );

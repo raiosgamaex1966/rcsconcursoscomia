@@ -3,21 +3,31 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Database, ExternalLink, FileSearch, FileText, GraduationCap, KeyRound, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
+import {
+  Cpu,
+  Database,
+  ExternalLink,
+  FileSearch,
+  FolderKanban,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Sparkles,
+} from "lucide-react";
 import { AiConfigModal, useAiOverride } from "@/components/ai-config-modal";
 
 const NAVEGACAO_ADMIN = [
-  { href: "/painel", label: "Visão geral", icon: LayoutDashboard },
-  { href: "/editais", label: "Editais", icon: FileText },
-  { href: "/bancas", label: "Bancas", icon: FileSearch },
-  { href: "/gerar", label: "Gerar questões", icon: Sparkles },
-  { href: "/banco", label: "Banco de questões", icon: Database },
-  { href: "/treino", label: "Modo treino", icon: GraduationCap },
+  { href: "/painel", label: "Visão Geral", icon: LayoutDashboard },
+  { href: "/editais", label: "Editais & Verticalizar", icon: FolderKanban },
+  { href: "/bancas", label: "Perfis de Banca", icon: FileSearch },
+  { href: "/gerar", label: "Gerar Questões", icon: Sparkles },
+  { href: "/banco", label: "Banco & Curadoria", icon: Database },
+  { href: "/treino", label: "Simulado & Desempenho", icon: GraduationCap },
 ];
 
 const NAVEGACAO_ALUNO = [
-  { href: "/treino", label: "Modo treino", icon: GraduationCap },
-  { href: "/banco", label: "Banco de questões", icon: Database },
+  { href: "/treino", label: "Simulado & Desempenho", icon: GraduationCap },
+  { href: "/banco", label: "Banco de Questões", icon: Database },
 ];
 
 function useUserRole(skip: boolean) {
@@ -65,100 +75,121 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.refresh();
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-3 border-b border-slate-100 px-6">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white shadow-sm">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-slate-900">QuestIA</p>
-            <p className="text-xs text-slate-500">Questões comentadas</p>
-          </div>
-        </div>
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {navegacao.map((item) => {
-            const ativo = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            const Icone = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  ativo
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                <Icone className={`h-4 w-4 ${ativo ? "text-indigo-600" : "text-slate-400"}`} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="space-y-2 border-t border-slate-100 p-4">
-          <Link
-            href="/"
-            className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
-          >
-            <span>Página de vendas</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-          <p className="text-xs leading-relaxed text-slate-500">
-            Gere blocos por tema ou PDF, revise os distratores e exporte para o seu estudo.
-          </p>
-        </div>
-      </aside>
+  const iaBadgeStyle = aiOverride.apiKey
+    ? "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100/70"
+    : "bg-blue-50 border-blue-200 text-blue-800 hover:bg-blue-100/70";
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 lg:hidden">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-white">
-              <Sparkles className="h-4 w-4" />
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md no-print">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <Link href={role === "aluno" ? "/treino" : "/painel"} className="flex items-center gap-3 group">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-teal-600 text-white shadow-xs transition group-hover:opacity-95">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-extrabold tracking-tight text-slate-900">
+                    RCS <span className="text-blue-600">Concursos</span>
+                  </span>
+                  <span className="hidden sm:inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-800">
+                    {role === "aluno" ? "Área do Aluno" : "Multi-Editais"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  {role === "aluno"
+                    ? "Treino no estilo da banca com Modo Resolver comentado"
+                    : "Verticalizador de Editais, Motor IA Multi-Matérias e Banco Comentado"}
+                </p>
+              </div>
+            </Link>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {role === "aluno" ? (
+                <span className="inline-flex items-center rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 sm:hidden">
+                  Área do Aluno
+                </span>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setModalIa(true)}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${iaBadgeStyle}`}
+                  >
+                    <Cpu className="h-4 w-4 shrink-0" />
+                    <span className="hidden sm:inline">Motor IA:</span>
+                    <span className="font-mono font-bold">
+                      {aiOverride.apiKey ? aiOverride.provider : "Auto"}
+                    </span>
+                  </button>
+                  <Link
+                    href="/"
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+                  >
+                    Página de vendas
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href="/gerar"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Gerar bloco
+                  </Link>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={sair}
+                title="Sair da conta"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sair</span>
+              </button>
             </div>
-            <span className="text-sm font-semibold">QuestIA</span>
           </div>
-          <p className="hidden text-sm text-slate-500 lg:block">
-            Gerador e banco de questões comentadas para concursos
-          </p>
-          <div className="flex items-center gap-2">
-            {role === "aluno" ? (
-              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                Área do Aluno
-              </span>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setModalIa(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-                >
-                  <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
-                  {aiOverride.apiKey ? `IA: ${aiOverride.provider}` : "Configurar IA"}
-                </button>
+
+          <nav className="flex items-center gap-1 overflow-x-auto -mb-px pt-0.5">
+            {navegacao.map((item) => {
+              const Icone = item.icon;
+              const ativo = pathname.startsWith(item.href);
+
+              return (
                 <Link
-                  href="/gerar"
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+                  key={item.href}
+                  href={item.href}
+                  className={`inline-flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs sm:text-[13px] font-bold whitespace-nowrap transition ${
+                    ativo
+                      ? "border-blue-600 text-blue-700"
+                      : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                  }`}
                 >
-                  <Sparkles className="h-4 w-4" />
-                  Gerar bloco
+                  <Icone className="h-4 w-4" />
+                  {item.label}
                 </Link>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={sair}
-              title="Sair da conta"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-rose-600"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sair</span>
-            </button>
-          </div>
-        </header>
-        <main className="px-4 py-6 pb-20 sm:px-6 lg:px-8 lg:py-8">{children}</main>
-      </div>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {children}
+      </main>
+
+      <footer className="mt-8 border-t border-slate-200 bg-white py-4 no-print">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+          <span>
+            <strong>RCS Concursos</strong> — Plataforma Multi-Editais de Questões Comentadas
+          </span>
+          <span className="font-mono text-[11px]">
+            Instituto Ação · Edital Italva 01/2026 · Modo Resolver Comentado
+          </span>
+        </div>
+      </footer>
+
       <AiConfigModal
         aberto={modalIa}
         onFechar={() => setModalIa(false)}
@@ -166,40 +197,5 @@ export function AppShell({ children }: { children: ReactNode }) {
         onSalvar={salvar}
       />
     </div>
-  );
-}
-
-export function NavegacaoMobile() {
-  const pathname = usePathname();
-  const escondido = isPublicShellHidden(pathname);
-  const role = useUserRole(escondido);
-  const navegacao = role === "aluno" ? NAVEGACAO_ALUNO : NAVEGACAO_ADMIN;
-
-  if (escondido) {
-    return null;
-  }
-  return (
-    <nav
-      className={`fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white lg:hidden ${
-        role === "aluno" ? "grid-cols-2" : "grid-cols-6"
-      }`}
-    >
-      {navegacao.map((item) => {
-        const ativo = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-        const Icone = item.icon;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`flex flex-col items-center gap-1 py-2 text-[11px] font-medium ${
-              ativo ? "text-indigo-600" : "text-slate-500"
-            }`}
-          >
-            <Icone className="h-4 w-4" />
-            {item.label.replace(" questões", "")}
-          </Link>
-        );
-      })}
-    </nav>
   );
 }
