@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Database, ExternalLink, FileSearch, FileText, GraduationCap, KeyRound, LayoutDashboard, Sparkles } from "lucide-react";
+import { Database, ExternalLink, FileSearch, FileText, GraduationCap, KeyRound, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
 import { AiConfigModal, useAiOverride } from "@/components/ai-config-modal";
 
 const NAVEGACAO = [
-  { href: "/", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/painel", label: "Visão geral", icon: LayoutDashboard },
   { href: "/editais", label: "Editais", icon: FileText },
   { href: "/bancas", label: "Bancas", icon: FileSearch },
   { href: "/gerar", label: "Gerar questões", icon: Sparkles },
@@ -15,13 +15,24 @@ const NAVEGACAO = [
   { href: "/treino", label: "Modo treino", icon: GraduationCap },
 ];
 
+function isPublicShellHidden(pathname: string) {
+  return pathname === "/" || pathname.startsWith("/vendas") || pathname.startsWith("/login");
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [modalIa, setModalIa] = useState(false);
   const { aiOverride, salvar } = useAiOverride();
 
-  if (pathname.startsWith("/vendas")) {
+  if (isPublicShellHidden(pathname)) {
     return <>{children}</>;
+  }
+
+  async function sair() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
   }
 
   return (
@@ -58,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="space-y-2 border-t border-slate-100 p-4">
           <Link
-            href="/vendas"
+            href="/"
             className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
           >
             <span>Página de vendas</span>
@@ -97,6 +108,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Sparkles className="h-4 w-4" />
               Gerar bloco
             </Link>
+            <button
+              type="button"
+              onClick={sair}
+              title="Sair da conta"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-rose-600"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Sair</span>
+            </button>
           </div>
         </header>
         <main className="px-4 py-6 pb-20 sm:px-6 lg:px-8 lg:py-8">{children}</main>
@@ -113,7 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 export function NavegacaoMobile() {
   const pathname = usePathname();
-  if (pathname.startsWith("/vendas")) {
+  if (isPublicShellHidden(pathname)) {
     return null;
   }
   return (
