@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  authenticateCredentials,
   createSessionToken,
   SESSION_COOKIE_NAME,
-  verifyAdminCredentials,
 } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -18,15 +18,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!verifyAdminCredentials(email, password)) {
+    const user = authenticateCredentials(email, password);
+    if (!user) {
       return NextResponse.json(
         { error: "E-mail ou senha inválidos." },
         { status: 401 },
       );
     }
 
-    const token = await createSessionToken(email);
-    const res = NextResponse.json({ ok: true, redirectTo: "/painel" });
+    const token = await createSessionToken(user.email, user.role);
+    const redirectTo = user.role === "aluno" ? "/treino" : "/painel";
+    const res = NextResponse.json({ ok: true, role: user.role, redirectTo });
 
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,

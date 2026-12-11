@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Database, ExternalLink, FileSearch, FileText, GraduationCap, KeyRound, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
 import { AiConfigModal, useAiOverride } from "@/components/ai-config-modal";
 
-const NAVEGACAO = [
+const NAVEGACAO_ADMIN = [
   { href: "/painel", label: "Visão geral", icon: LayoutDashboard },
   { href: "/editais", label: "Editais", icon: FileText },
   { href: "/bancas", label: "Bancas", icon: FileSearch },
@@ -14,6 +14,33 @@ const NAVEGACAO = [
   { href: "/banco", label: "Banco de questões", icon: Database },
   { href: "/treino", label: "Modo treino", icon: GraduationCap },
 ];
+
+const NAVEGACAO_ALUNO = [
+  { href: "/treino", label: "Modo treino", icon: GraduationCap },
+  { href: "/banco", label: "Banco de questões", icon: Database },
+];
+
+function useUserRole(skip: boolean) {
+  const [role, setRole] = useState<"admin" | "aluno">("admin");
+
+  useEffect(() => {
+    if (skip) return;
+    let ativo = true;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { role?: "admin" | "aluno" } | null) => {
+        if (ativo && data?.role) {
+          setRole(data.role);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, [skip]);
+
+  return role;
+}
 
 function isPublicShellHidden(pathname: string) {
   return pathname === "/" || pathname.startsWith("/vendas") || pathname.startsWith("/login");
@@ -24,8 +51,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [modalIa, setModalIa] = useState(false);
   const { aiOverride, salvar } = useAiOverride();
+  const escondido = isPublicShellHidden(pathname);
+  const role = useUserRole(escondido);
+  const navegacao = role === "aluno" ? NAVEGACAO_ALUNO : NAVEGACAO_ADMIN;
 
-  if (isPublicShellHidden(pathname)) {
+  if (escondido) {
     return <>{children}</>;
   }
 
@@ -48,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
-          {NAVEGACAO.map((item) => {
+          {navegacao.map((item) => {
             const ativo = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             const Icone = item.icon;
             return (
@@ -93,21 +123,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             Gerador e banco de questões comentadas para concursos
           </p>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setModalIa(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
-              {aiOverride.apiKey ? `IA: ${aiOverride.provider}` : "Configurar IA"}
-            </button>
-            <Link
-              href="/gerar"
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
-            >
-              <Sparkles className="h-4 w-4" />
-              Gerar bloco
-            </Link>
+            {role === "aluno" ? (
+              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                Área do Aluno
+              </span>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setModalIa(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  <KeyRound className="h-3.5 w-3.5 text-indigo-600" />
+                  {aiOverride.apiKey ? `IA: ${aiOverride.provider}` : "Configurar IA"}
+                </button>
+                <Link
+                  href="/gerar"
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Gerar bloco
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={sair}
@@ -133,12 +171,20 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 export function NavegacaoMobile() {
   const pathname = usePathname();
-  if (isPublicShellHidden(pathname)) {
+  const escondido = isPublicShellHidden(pathname);
+  const role = useUserRole(escondido);
+  const navegacao = role === "aluno" ? NAVEGACAO_ALUNO : NAVEGACAO_ADMIN;
+
+  if (escondido) {
     return null;
   }
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-slate-200 bg-white lg:hidden">
-      {NAVEGACAO.map((item) => {
+    <nav
+      className={`fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white lg:hidden ${
+        role === "aluno" ? "grid-cols-2" : "grid-cols-6"
+      }`}
+    >
+      {navegacao.map((item) => {
         const ativo = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         const Icone = item.icon;
         return (

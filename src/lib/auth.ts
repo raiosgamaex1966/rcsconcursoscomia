@@ -1,9 +1,11 @@
 export const SESSION_COOKIE_NAME = "rcs_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 dias
 
+export type UserRole = "admin" | "aluno";
+
 export interface SessionPayload {
   email: string;
-  role: "admin";
+  role: UserRole;
   exp: number;
 }
 
@@ -50,10 +52,10 @@ async function signBytes(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(sig);
 }
 
-export async function createSessionToken(email: string): Promise<string> {
+export async function createSessionToken(email: string, role: UserRole = "admin"): Promise<string> {
   const payload: SessionPayload = {
     email: email.trim().toLowerCase(),
-    role: "admin",
+    role,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
   };
   const payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
@@ -94,11 +96,33 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
   }
 }
 
-export function verifyAdminCredentials(email: string, password: string): boolean {
-  const expectedEmail = (process.env.ADMIN_EMAIL || "robsoncordeiro1966@gmail.com")
+export function authenticateCredentials(
+  email: string,
+  password: string,
+): { email: string; role: UserRole } | null {
+  const cleanEmail = email.trim().toLowerCase();
+
+  const adminEmail = (process.env.ADMIN_EMAIL || "robsoncordeiro1966@gmail.com")
     .trim()
     .toLowerCase();
-  const expectedPassword = process.env.ADMIN_PASSWORD || "@#$Binho2028";
+  const adminPassword = process.env.ADMIN_PASSWORD || "@#$Binho2028";
 
-  return email.trim().toLowerCase() === expectedEmail && password === expectedPassword;
+  if (cleanEmail === adminEmail && password === adminPassword) {
+    return { email: cleanEmail, role: "admin" };
+  }
+
+  const studentEmail = (process.env.TEST_STUDENT_EMAIL || "aluno@rcsconcursos.com.br")
+    .trim()
+    .toLowerCase();
+  const studentPassword = process.env.TEST_STUDENT_PASSWORD || "Aluno@2026";
+
+  if (cleanEmail === studentEmail && password === studentPassword) {
+    return { email: cleanEmail, role: "aluno" };
+  }
+
+  return null;
+}
+
+export function verifyAdminCredentials(email: string, password: string): boolean {
+  return authenticateCredentials(email, password)?.role === "admin";
 }

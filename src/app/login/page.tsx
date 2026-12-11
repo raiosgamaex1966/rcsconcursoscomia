@@ -33,7 +33,8 @@ export default function LoginPage() {
 
       const params = new URLSearchParams(window.location.search);
       const next = params.get("next");
-      const destino = next && next.startsWith("/") && !next.startsWith("//") ? next : "/painel";
+      const fallback = data.redirectTo || "/painel";
+      const destino = next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 
       router.push(destino);
       router.refresh();
