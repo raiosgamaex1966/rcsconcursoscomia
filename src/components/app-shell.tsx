@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Database, FileSearch, FileText, GraduationCap, KeyRound, LayoutDashboard, Sparkles } from "lucide-react";
+import { Database, ExternalLink, FileSearch, FileText, GraduationCap, KeyRound, LayoutDashboard, Sparkles } from "lucide-react";
 import { AiConfigModal, useAiOverride } from "@/components/ai-config-modal";
 
 const NAVEGACAO = [
@@ -19,6 +19,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [modalIa, setModalIa] = useState(false);
   const { aiOverride, salvar } = useAiOverride();
+
+  if (pathname.startsWith("/vendas")) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -52,7 +56,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="border-t border-slate-100 p-4">
+        <div className="space-y-2 border-t border-slate-100 p-4">
+          <Link
+            href="/vendas"
+            className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+          >
+            <span>Página de vendas</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
           <p className="text-xs leading-relaxed text-slate-500">
             Gere blocos por tema ou PDF, revise os distratores e exporte para o seu estudo.
           </p>
@@ -102,6 +113,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 export function NavegacaoMobile() {
   const pathname = usePathname();
+  if (pathname.startsWith("/vendas")) {
+    return null;
+  }
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-slate-200 bg-white lg:hidden">
       {NAVEGACAO.map((item) => {
